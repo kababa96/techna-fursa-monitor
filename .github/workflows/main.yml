@@ -5,6 +5,66 @@ on:
     - cron: "*/15 * * * *"
   workflow_dispatch:
 
+permissions:
+  actions: write
+
+jobs:
+  check-blog:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check Blogger
+        env:
+          BLOG: https://technafursatz.blogspot.com/
+          TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+        run: |
+          STATUS=$(curl -L -sS -o /dev/null -w "%{http_code}" \
+            --max-time 30 \
+            -A "Mozilla/5.0" "$BLOG" || echo "000")
+
+          if [ "$STATUS" = "200" ]; then
+            CURRENT="UP"
+            MESSAGE="Habari! Blog yako Techna Fursa TZ inafanya kazi vizuri tena."
+          elif [ "$STATUS" = "429" ]; then
+            CURRENT="LIMITED"
+            MESSAGE="Blogger imepunguza maombi kutoka GitHub (HTTP 429). Blog haijathibitishwa kuwa imeharibika."
+          else
+            CURRENT="DOWN"
+            MESSAGE="Tahadhari! Blog haijajibu kama ilivyotarajiwa. HTTP: $STATUS"
+          fi
+
+          PREVIOUS=$(gh api \
+            "repos/$GITHUB_REPOSITORY/actions/variables/LAST_STATUS" \
+            --jq '.value' 2>/dev/null || true)
+
+          if [ -z "$PREVIOUS" ]; then
+            gh api --method POST \
+              "repos/$GITHUB_REPOSITORY/actions/variables" \
+              -f name="LAST_STATUS" \
+              -f value="$CURRENT"
+            echo "Hali ya mwanzo imehifadhiwa: $CURRENT"
+          elif [ "$CURRENT" != "$PREVIOUS" ]; then
+            gh api --method PATCH \
+              "repos/$GITHUB_REPOSITORY/actions/variables/LAST_STATUS" \
+              -f value="$CURRENT"
+
+            curl -sS -X POST \
+              "https://api.telegram.org/bot$TOKEN/sendMessage" \
+              -d "chat_id=$CHAT_ID" \
+              --data-urlencode "text=$MESSAGE"
+
+            echo "Hali imebadilika kutoka $PREVIOUS kwenda $CURRENT"
+          else
+            echo "Hakuna mabadiliko. Hakuna ujumbe uliotumwa."
+          finame: Techna Fursa Blog Monitor
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
 jobs:
   check-blog:
     runs-on: ubuntu-latest
