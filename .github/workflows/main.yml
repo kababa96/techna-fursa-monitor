@@ -1,10 +1,9 @@
 name: Techna Fursa Blog Monitor
 
-on:
+'on':
   workflow_dispatch:
   schedule:
     - cron: "*/15 * * * *"
-
 jobs:
   check-blog:
     runs-on: ubuntu-latest
