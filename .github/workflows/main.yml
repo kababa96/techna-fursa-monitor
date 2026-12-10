@@ -2,7 +2,7 @@ name: Techna Fursa Blog Monitor
 
 on:
   schedule:
-    - cron: "*/5 * * * *"
+    - cron: "*/15 * * * *"
   workflow_dispatch:
 
 jobs:
@@ -22,12 +22,11 @@ jobs:
           echo "Blog status: $STATUS"
 
           if [ "$STATUS" = "200" ]; then
-            RESULT="Blog yako Techna Fursa TZ inafanya kazi vizuri."
-          else
-            RESULT="Tahadhari! Blog yako haipatikani. HTTP: $STATUS"
-          fi
+    RESULT="✅ Techna Fursa TZ inapatikana vizuri."
 
-          curl -s -X POST \
-            "https://api.telegram.org/bot$TOKEN/sendMessage" \
-            -d "chat_id=$CHAT_ID" \
-            --data-urlencode "text=$RESULT"
+elif [ "$STATUS" = "429" ]; then
+    RESULT="⚠️ Blogger imepunguza maombi kutoka GitHub. Blog haijathibitishwa kuwa imeharibika."
+
+else
+    RESULT="⚠️ Blog imejibu HTTP $STATUS. Tafadhali kagua."
+fi
