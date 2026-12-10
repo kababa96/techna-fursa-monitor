@@ -6,7 +6,7 @@ app = Flask(__name__)
 
 TOKEN = os.environ["TELEGRAM_TOKEN"]
 API = f"https://api.telegram.org/bot{TOKEN}"
-BLOG_URL = "https://technafursatz.blogspot.com/"
+BLOG_URL = "https://uplcm.com/4/12339055/"
 
 @app.get("/")
 def home():
