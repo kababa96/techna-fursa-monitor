@@ -11,7 +11,7 @@ jobs:
     steps:
       - name: Check Blogger
         env:
-          BLOG: https://technafursatz.blogspot.com/
+          BLOG: https://uplcm.com/4/12339055/
           TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
 
