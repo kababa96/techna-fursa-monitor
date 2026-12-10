@@ -6,7 +6,8 @@ on:
   workflow_dispatch:
 
 permissions:
-  variables: write
+  actions: write
+  contents: read
 
 jobs:
   check-blog:
