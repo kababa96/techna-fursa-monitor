@@ -1,0 +1,33 @@
+name: Techna Fursa Blog Monitor
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+jobs:
+  check-blog:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check Blogger
+        env:
+          BLOG: https://technafursatz.blogspot.com/
+          TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+
+        run: |
+          STATUS=$(curl -L -s -o /dev/null -w "%{http_code}" "$BLOG")
+
+          echo "Blog status: $STATUS"
+
+          if [ "$STATUS" = "200" ]; then
+            RESULT="Blog yako Techna Fursa TZ inafanya kazi vizuri."
+          else
+            RESULT="Tahadhari! Blog yako haipatikani. HTTP: $STATUS"
+          fi
+
+          curl -s -X POST \
+            "https://api.telegram.org/bot$TOKEN/sendMessage" \
+            -d "chat_id=$CHAT_ID" \
+            --data-urlencode "text=$RESULT"
