@@ -25,7 +25,7 @@ def webhook():
             "🤖 Karibu Techna Fursa TZ!\n\n"
             "Pata taarifa za fursa za kazi, masomo, "
             "teknolojia na kujipatia kipato.\n\n"
-            "Tembelea blog yetu kwa kubonyeza kitufe hapa chini."
+            "Bonyeza kitufe hapa chini kutembelea blog yetu."
         )
 
         keyboard = {
@@ -48,6 +48,25 @@ def webhook():
         )
 
     return {"ok": True}, 200
+
+
+def setup_webhook():
+    base_url = os.getenv("RENDER_EXTERNAL_URL")
+
+    if base_url:
+        try:
+            response = requests.post(
+                f"{API}/setWebhook",
+                json={"url": base_url.rstrip("/") + "/webhook"},
+                timeout=20
+            )
+            print("Webhook setup:", response.text)
+        except Exception as error:
+            print("Webhook error:", error)
+
+
+setup_webhook()
+
 
 if __name__ == "__main__":
     app.run(
